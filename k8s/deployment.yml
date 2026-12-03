@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: sleigh-list
-          image: 123456789012.dkr.ecr.us-west-2.amazonaws.com/dancer-sleigh-list:latest
+          image: 962804699607.dkr.ecr.us-west-2.amazonaws.com/dancer-sleigh-list:latest
           ports:
             - containerPort: 3000
           readinessProbe:
