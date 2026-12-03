@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: sleigh-list
-          image: 962804699607.dkr.ecr.us-west-2.amazonaws.com/dancer-sleigh-list:latest
+          image: IMAGE_PLACEHOLDER # the pipeline swaps in the real image address
           ports:
             - containerPort: 3000
           readinessProbe:
