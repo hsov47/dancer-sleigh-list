@@ -1,17 +1,20 @@
 version: 0.2
 
-# These three variables are set on the CodeBuild project (step 3):
-#   AWS_ACCOUNT_ID, IMAGE_REPO_NAME, CONTAINER_NAME
+# These three variables are set on the CodeBuild project:
+# AWS_ACCOUNT_ID, IMAGE_REPO_NAME, CONTAINER_NAME
 
 phases:
   pre_build:
     commands:
       - REGISTRY=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
       - REPO_URI=$REGISTRY/$IMAGE_REPO_NAME
-      # Tag every image with the short git commit, so we always know what is running
+
+      # Tag every image with the short git commit
       - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
+
       - echo "Logging in to ECR..."
       - aws ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY
+
   build:
     commands:
       - echo "Building $REPO_URI:$IMAGE_TAG"
@@ -21,8 +24,9 @@ phases:
     commands:
       - docker push $REPO_URI:$IMAGE_TAG
       - docker push $REPO_URI:latest
-      # The ECS deploy stage reads this file to learn which image to roll out
-      - printf '[{"name":"%s","imageUri":"%s"}]' "$dancer-sleigh-list" "$REPO_URI:$IMAGE_TAG" > imagedefinitions.json
+
+      # Generate image definitions for ECS deployment
+      - printf '[{"name":"%s","imageUri":"%s"}]' "$CONTAINER_NAME" "$REPO_URI:$IMAGE_TAG" > imagedefinitions.json
 
 artifacts:
   files:
